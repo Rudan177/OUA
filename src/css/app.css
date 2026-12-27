@@ -736,12 +736,12 @@
 .btn-accent {
   flex: 1;
   min-width: 0;
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--btn-accent-bg);
+  color: var(--btn-accent-text);
 }
 
 .btn-accent:hover {
-  background: var(--accent-hover);
+  background: var(--btn-accent-hover);
 }
 
 .btn-ghost {
@@ -783,23 +783,6 @@
   gap: 8px;
 }
 
-/* 附加开关区（展开/收起） */
-.extra-panel {
-  max-height: 0;
-  margin-top: 0;
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, margin-top 0.3s ease;
-}
-
-.extra-panel.JiHuo {
-  max-height: 520px;
-  margin-top: 4px;
-  opacity: 1;
-  pointer-events: auto;
-}
-
 /* 开关 */
 .switch {
   position: relative;
@@ -838,7 +821,7 @@
 }
 
 .switch input:checked + .slider {
-  background: var(--accent);
+  background: var(--switch-on);
 }
 
 .switch input:checked + .slider::before {
@@ -923,8 +906,8 @@
 }
 
 .about-version:hover {
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--text);
+  color: var(--bg);
 }
 
 .notice-dot {
@@ -1325,8 +1308,8 @@
 }
 
 .hotkey-row kbd.LuRuZhong {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--switch-on);
+  border-color: var(--switch-on);
   color: #ffffff;
   animation: kbdBlink 1.3s ease-in-out infinite;
 }
@@ -1350,8 +1333,8 @@
 }
 
 .btn-xs.LuRuZhong {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--switch-on);
+  border-color: var(--switch-on);
   color: #ffffff;
 }
 
@@ -1632,7 +1615,7 @@
 
 .slider-fill {
   height: 100%;
-  background: var(--accent);
+  background: var(--switch-on);
   opacity: 0.45;
   border-radius: var(--radius-md);
 }
@@ -1648,7 +1631,7 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-md);
-  background: var(--accent);
+  background: var(--switch-on);
   color: #ffffff;
   cursor: grab;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
@@ -1660,7 +1643,7 @@
 }
 
 .slider-thumb.ok {
-  background: var(--accent);
+  background: var(--switch-on);
   pointer-events: none;
 }
 

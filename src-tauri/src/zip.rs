@@ -178,7 +178,50 @@ fn find_source_dir(extract_dir: &Path) -> Result<PathBuf, String> {
     ))
 }
 
+/// 清空目录内容，但保留 keep 中列出的直接子项（例如 main/Themes）。
+fn clear_directory_except(dir: &Path, keep: &[&str]) -> Result<(), String> {
+    let rd = fs::read_dir(dir).map_err(|e| format!("读取目录失败: {e}"))?;
+    for entry in rd.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if keep.iter().any(|k| *k == name) {
+            continue;
+        }
+        let p = entry.path();
+        if p.is_dir() {
+            fs::remove_dir_all(&p).map_err(|e| format!("删除旧目录失败: {e}"))?;
+        } else {
+            let _ = fs::remove_file(&p);
+        }
+    }
+    Ok(())
+}
+
+/// 复制 main 目录内容到已清空（或新建）的目标 main；skip_themes 时跳过源中的 Themes 子目录，
+/// 从而保留目标已有的 main/Themes 不被覆盖、不被删除。
+fn copy_main_contents(src_main: &Path, dest_main: &Path, skip_themes: bool) -> Result<(), String> {
+    let entries = fs::read_dir(src_main).map_err(|e| format!("读取目录失败: {e}"))?;
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if skip_themes && name == "Themes" {
+            logger::info("保留本地 main/Themes，跳过覆盖");
+            continue;
+        }
+        let src_path = entry.path();
+        let dest_path = dest_main.join(&name);
+        if src_path.is_dir() {
+            copy_directory(&src_path, &dest_path)?;
+        } else {
+            fs::copy(&src_path, &dest_path).map_err(|e| format!("复制文件失败: {e}"))?;
+        }
+    }
+    Ok(())
+}
+
 /// 解压并校验 ZIP，然后按白名单覆盖复制到安装目录（与 Electron 版 zipService 一致）。
+/// 更新保护规则：
+/// - 安装目录根部的 themes/、file/ 永远不会被覆盖或删除；
+/// - main/Themes 若已存在则完整保留（不覆盖、不删除、不清理）；
+/// - main/Themes 不存在时（首次安装）才从压缩包复制。
 pub fn extract_and_validate_zip<F: FnMut(u32, &str)>(
     zip_path: &Path,
     target_dir: &Path,
@@ -218,12 +261,33 @@ pub fn extract_and_validate_zip<F: FnMut(u32, &str)>(
         progress(65, "正在复制文件...");
         logger::info(&format!("开始复制文件到: {}", target_dir.display()));
         for item in &source_contents {
+            // 根目录 user 数据：file/ 与 themes/ 永远不参与覆盖
+            if item == "file" || item == "themes" {
+                logger::info(&format!("保留根目录 {item}/，不覆盖"));
+                continue;
+            }
             if !ACCEPTABLE_ITEMS.contains(&item.as_str()) {
                 logger::info(&format!("跳过文件: {item}"));
                 continue;
             }
             let src_path = source_dir.join(item);
             let dest_path = target_dir.join(item);
+            if item == "main" && src_path.is_dir() {
+                let local_themes = dest_path.join("Themes");
+                let keep_themes = local_themes.exists();
+                if dest_path.exists() {
+                    fs::create_dir_all(&dest_path).map_err(|e| format!("创建目录失败: {e}"))?;
+                    clear_directory_except(&dest_path, if keep_themes { &["Themes"] } else { &[] })?;
+                } else {
+                    fs::create_dir_all(&dest_path).map_err(|e| format!("创建目录失败: {e}"))?;
+                }
+                copy_main_contents(&src_path, &dest_path, keep_themes)?;
+                logger::info(&format!(
+                    "已复制目录: main（main/Themes {}）",
+                    if keep_themes { "保持本地不覆盖" } else { "首次安装从压缩包复制" }
+                ));
+                continue;
+            }
             if dest_path.exists() {
                 if dest_path.is_dir() {
                     fs::remove_dir_all(&dest_path).map_err(|e| format!("删除旧目录失败: {e}"))?;

@@ -31,11 +31,6 @@
   const YuanChengZhuangTaiWenBen = document.getElementById('YuanCheng-ZhuangTai-WenBen');
   const AaTouBuZhuangTai = document.getElementById('Aa-TouBu-ZhuangTai');
 
-  // 更新面板附加开关（仅保留与更新行为相关的开关）
-  const KaiGuanZuiXiaoHuaTuoPan = document.getElementById('KaiGuan-ZuiXiaoHua-TuoPan');
-  const KaiGuanZiDongGengXin = document.getElementById('KaiGuan-ZiDong-GengXin');
-  const KaiGuanQingLiangMoShi = document.getElementById('KaiGuan-QingLiang-MoShi');
-  const QingLiangMoShiLieBiao = document.getElementById('QingLiang-MoShi-LieBiao');
 
   const AnNiuZuoCebian = document.getElementById('AnNiu-Zuo-Cebian');
   const AnNiuYouCebian = document.getElementById('AnNiu-You-Cebian');
@@ -73,6 +68,14 @@
 
   function ShiFouLocal() {
     return DangQianFenZhi === 'local';
+  }
+
+  /** 识别版本标签：RS（正式）/ BS（尝鲜），无法识别返回空字符串 */
+  function QuFenBanBenBiaoQian(banBen) {
+    if (!banBen) return '';
+    const m = String(banBen).match(/-(R|B)S?\d/i);
+    if (!m) return '';
+    return m[1].toUpperCase() === 'B' ? 'BS' : 'RS';
   }
 
   function GengXinBiaoQian() {
@@ -389,10 +392,9 @@
         const comparison = await window.electronAPI.update.compareVersions(BenDiBanBen, YuanChengBanBenZhi);
 
         if (comparison > 0) {
-          GengXinZhuangTaiWenBen.textContent = '当前版本高于正式版，是否加入尝鲜版？';
-          if (YuanChengZhuangTaiWenBen) YuanChengZhuangTaiWenBen.textContent = '当前版本较新';
-          AnNiuGengXin.classList.remove('YinCang');
-          AnNiuGengXin.textContent = '加入尝鲜版';
+          GengXinZhuangTaiWenBen.textContent = '当前本地版本高于当前分支远程版本，可手动切换其他分支';
+          if (YuanChengZhuangTaiWenBen) YuanChengZhuangTaiWenBen.textContent = '本地版本较新';
+          AnNiuGengXin.classList.add('YinCang');
         } else if (comparison < 0) {
           GengXinZhuangTaiWenBen.textContent = '检测到新版本，是否立即更新？';
           if (YuanChengZhuangTaiWenBen) YuanChengZhuangTaiWenBen.textContent = '发现可用更新';
@@ -514,24 +516,8 @@
       const comparison = await window.electronAPI.update.compareVersions(BenDiBanBen, YuanChengBanBenZhi);
 
       if (comparison > 0) {
-        if (DangQianFenZhi === 'test') {
-          GengXinZhuangTaiWenBen.textContent = '当前已是最新尝鲜版本';
-          AnNiuGengXin.classList.add('YinCang');
-          return;
-        }
-        const switchToTest = await DialogManager.QueRen('加入尝鲜版', '是否切换到尝鲜版通道？');
-        if (switchToTest) {
-          await window.electronAPI.update.setBranch('test');
-          DangQianFenZhi = 'test';
-          GengXinTongDaoAnNiu();
-
-          await window.electronAPI.update.switchBranch(AnZhuangLuJing, 'test');
-
-          await DialogManager.TiShi('切换成功', '已成功切换到尝鲜版通道');
-          JiazaiMuLuLieBiao();
-          JianChaGengXin();
-          return;
-        }
+        GengXinZhuangTaiWenBen.textContent = '当前本地版本高于当前分支远程版本，可手动切换其他分支';
+        AnNiuGengXin.classList.add('YinCang');
         return;
       }
 
@@ -883,11 +869,18 @@
         if (jianCeZheZhao.parentNode) document.body.removeChild(jianCeZheZhao);
       }, 350);
 
-      // 智能选择最接近本地版本的远程分支
+      // 从本地模式切回远程：按本地版本标签决定目标分支
+      // BS → 尝鲜版；RS → 与最新 LTS 比较，更新则正式版，否则（更旧或相等）长期支持版
       let shiJiFenZhi = null;
+      const benDiBiaoQian = QuFenBanBenBiaoQian(BenDiBanBen);
 
       if (!BenDiBanBen) {
         await DialogManager.TiShi('版本检测失败', '无法读取本地版本号，请手动选择要切换的远程分支。');
+      } else if (!benDiBiaoQian) {
+        await DialogManager.TiShi('无法识别版本标签', '无法识别本地版本标签（RS / BS），请手动选择要切换的远程分支。');
+      } else if (benDiBiaoQian === 'BS') {
+        // 尝鲜版本：直接切到尝鲜版
+        shiJiFenZhi = 'test';
       } else if (!YuanChengLTS || !YuanChengMain) {
         const queShi = [];
         if (!YuanChengLTS) queShi.push('长期支持版');
@@ -898,15 +891,7 @@
         );
       } else {
         const cmpLTS = await window.electronAPI.update.compareVersions(BenDiBanBen, YuanChengLTS);
-        const cmpMain = await window.electronAPI.update.compareVersions(BenDiBanBen, YuanChengMain);
-
-        if (cmpMain >= 0) {
-          shiJiFenZhi = 'test';
-        } else if (cmpLTS >= 0) {
-          shiJiFenZhi = 'main';
-        } else {
-          shiJiFenZhi = 'LTS';
-        }
+        shiJiFenZhi = cmpLTS > 0 ? 'main' : 'LTS';
       }
 
       if (!shiJiFenZhi) {
@@ -1098,25 +1083,6 @@
   AnNiuGengXin.addEventListener('click', ZhiXingGengXin);
   AnNiuXieZai.addEventListener('click', () => UninstallFlow.start(AnNiuXieZai));
 
-  const AnNiuSheDing = document.getElementById('AnNiu-SheDing');
-  const SheDingMianBan = document.getElementById('SheDing-MianBan');
-  if (AnNiuSheDing && SheDingMianBan) {
-    AnNiuSheDing.addEventListener('click', () => {
-      SheDingMianBan.classList.toggle('JiHuo');
-    });
-  }
-
-  // ESC 优先收起更新面板内嵌的附加开关区（并阻止继续触发隐藏窗口）
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !SheDingMianBan || !SheDingMianBan.classList.contains('JiHuo')) return;
-    const duiHua = document.getElementById('DuiHua-ZheZhao');
-    if (duiHua && duiHua.classList.contains('JiHuo')) return;
-    const sheZhi = document.getElementById('SheZhi-ZheZhao');
-    if (sheZhi && sheZhi.classList.contains('JiHuo')) return;
-    SheDingMianBan.classList.remove('JiHuo');
-    e.stopImmediatePropagation();
-  });
-
   if (AnNiuTianJiaMuLu) AnNiuTianJiaMuLu.addEventListener('click', ChuLiGengHuanLuJing);
   if (AnNiuGengHuanLuJing) AnNiuGengHuanLuJing.addEventListener('click', ChuLiGengHuanLuJing);
 
@@ -1125,6 +1091,38 @@
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', handler);
   };
+  async function DaoChuPeiZhiZhuTi() {
+    try {
+      if (!window.electronAPI.app.exportConfigThemes) {
+        await DialogManager.TiShi('暂不支持', '当前版本不支持导出配置与主题。');
+        return;
+      }
+      const res = await window.electronAPI.app.exportConfigThemes();
+      const lines = [];
+      if (res && res.exported && res.exported.length) {
+        lines.push('已导出：');
+        res.exported.forEach((x) => lines.push('• ' + x));
+      }
+      if (res && res.skipped && res.skipped.length) {
+        lines.push('');
+        lines.push('未找到：');
+        res.skipped.forEach((x) => lines.push('• ' + x));
+      }
+      lines.push('');
+      lines.push('保存位置：');
+      lines.push(res.path);
+      const openDir = await DialogManager.QueRen('导出完成', lines.join('\n'), {
+        QueRenWenBen: '打开文件夹',
+        QuXiaoWenBen: '关闭'
+      });
+      if (openDir && res.path && window.electronAPI.app.openPath) {
+        await window.electronAPI.app.openPath(res.path);
+      }
+    } catch (e) {
+      await DialogManager.TiShi('导出失败', (e && e.message) || String(e));
+    }
+  }
+
   const daKaiMuLu = async (method, label) => {
     try {
       await window.electronAPI.app[method]();
@@ -1141,6 +1139,7 @@
     if (window.SettingsPage && window.SettingsPage.daKaiSheZhi) window.SettingsPage.daKaiSheZhi();
   };
   bangDingDianJi('AnNiu-CeLan-SheZhi', daKaiSheZhiKuang);
+  bangDingDianJi('AnNiu-CeLan-DaoChu', DaoChuPeiZhiZhuTi);
 
   if (CeLanBanBenHao && window.OUA_VERSION && window.OUA_VERSION.version) {
     CeLanBanBenHao.textContent = window.OUA_VERSION.version;
@@ -1200,72 +1199,6 @@
   }
 
   // =============================================
-  // 更新面板附加开关（最小化到托盘 / 自动更新 / 轻量模式）
-  // 仅保存自身字段，合并读取后再写回，不影响「启动与快捷键」里的开机自启动与热键；
-  // 切换安装目录也不会重新加载这些开关。
-  // =============================================
-
-  async function BaoCunGengXinMianBanKaiGuan(patch) {
-    const latest = await window.electronAPI.settings.getStartupConfig();
-    const next = Object.assign({
-      launchOnBoot: false,
-      minimizeToTray: false,
-      autoUpdate: false,
-      lightweightMode: false
-    }, latest || {}, patch || {});
-    await window.electronAPI.settings.setStartupConfig({
-      launchOnBoot: !!next.launchOnBoot,
-      minimizeToTray: !!next.minimizeToTray,
-      autoUpdate: !!next.autoUpdate,
-      lightweightMode: !!next.lightweightMode
-    });
-  }
-
-  function GengXinQingLiangMoShiKeJian() {
-    if (!QingLiangMoShiLieBiao) return;
-    const zhiChiPingTai = !window.electronAPI || window.electronAPI.platform === 'win32' || window.electronAPI.platform === 'linux';
-    const tuoPanKaiQi = KaiGuanZuiXiaoHuaTuoPan && KaiGuanZuiXiaoHuaTuoPan.checked;
-    QingLiangMoShiLieBiao.classList.toggle('YinCang', !zhiChiPingTai || !tuoPanKaiQi);
-  }
-
-  async function JiazaiGengXinMianBanKaiGuan() {
-    try {
-      const startupConfig = await window.electronAPI.settings.getStartupConfig();
-      if (KaiGuanZuiXiaoHuaTuoPan) KaiGuanZuiXiaoHuaTuoPan.checked = !!(startupConfig && startupConfig.minimizeToTray);
-      if (KaiGuanZiDongGengXin) KaiGuanZiDongGengXin.checked = !!(startupConfig && startupConfig.autoUpdate);
-      if (KaiGuanQingLiangMoShi) KaiGuanQingLiangMoShi.checked = !!(startupConfig && startupConfig.lightweightMode);
-      GengXinQingLiangMoShiKeJian();
-    } catch (e) {
-      console.error('加载更新面板开关失败:', e);
-    }
-  }
-
-  if (KaiGuanZuiXiaoHuaTuoPan) {
-    KaiGuanZuiXiaoHuaTuoPan.addEventListener('change', async () => {
-      await BaoCunGengXinMianBanKaiGuan({ minimizeToTray: KaiGuanZuiXiaoHuaTuoPan.checked });
-      GengXinQingLiangMoShiKeJian();
-    });
-  }
-  if (KaiGuanZiDongGengXin) {
-    KaiGuanZiDongGengXin.addEventListener('change', async () => {
-      await BaoCunGengXinMianBanKaiGuan({ autoUpdate: KaiGuanZiDongGengXin.checked });
-    });
-  }
-  if (KaiGuanQingLiangMoShi) {
-    KaiGuanQingLiangMoShi.addEventListener('change', async () => {
-      const isLightweight = KaiGuanQingLiangMoShi.checked;
-      // 开启轻量模式时，自动启用最小化到托盘
-      if (isLightweight && KaiGuanZuiXiaoHuaTuoPan) {
-        KaiGuanZuiXiaoHuaTuoPan.checked = true;
-      }
-      await BaoCunGengXinMianBanKaiGuan({
-        lightweightMode: isLightweight,
-        minimizeToTray: KaiGuanZuiXiaoHuaTuoPan ? KaiGuanZuiXiaoHuaTuoPan.checked : false
-      });
-    });
-  }
-
-  // =============================================
   // 初始化
   // =============================================
 
@@ -1284,7 +1217,6 @@
 
       await JiazaiMuLuLieBiao();
       GengXinAnNiuZhuangTaiDangQianLuJing();
-      await JiazaiGengXinMianBanKaiGuan();
     } catch (e) {
       console.error('初始化更新面板失败:', e);
     }
@@ -1303,7 +1235,6 @@
   // 监听配置文件变更（托盘 / CLI 改写 config.json）：只刷新更新面板自身
   if (window.electronAPI && window.electronAPI.settings && window.electronAPI.settings.onConfigUpdated) {
     window.electronAPI.settings.onConfigUpdated(async () => {
-      await JiazaiGengXinMianBanKaiGuan();
       await JiazaiMuLuLieBiao();
       const savedBranch = await window.electronAPI.update.getBranch();
       DangQianFenZhi = savedBranch || DangQianFenZhi;
@@ -1355,6 +1286,7 @@
     ChuShiHuaAnZhuangLuJing,
     JiazaiMuLuLieBiao,
     QieHuanAnZhuangMuLu,
-    YiChuAnZhuangMuLu
+    YiChuAnZhuangMuLu,
+    DaoChuPeiZhiZhuTi
   };
 })();

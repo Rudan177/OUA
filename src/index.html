@@ -76,6 +76,10 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
                 <span>打开日志目录</span>
               </button>
+              <button id="AnNiu-CeLan-DaoChu" class="side-item" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>导出配置与主题</span>
+              </button>
             </div>
 
             <div class="side-section">
@@ -187,43 +191,9 @@
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
                       <span>卸载</span>
                     </button>
-                    <button id="AnNiu-SheDing" class="btn btn-ghost" type="button" title="更多设置">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
-                      <span>设置</span>
-                    </button>
                   </div>
                 </div>
 
-                <!-- 附加开关（开机自启与快捷键启动在「设置 → 启动与快捷键」） -->
-                <div id="SheDing-MianBan" class="extra-panel">
-                  <div class="setting-row">
-                    <div class="row-text">
-                      <span class="row-title">最小化到托盘</span>
-                    </div>
-                    <label class="switch">
-                      <input type="checkbox" id="KaiGuan-ZuiXiaoHua-TuoPan">
-                      <span class="slider"></span>
-                    </label>
-                  </div>
-                  <div class="setting-row">
-                    <div class="row-text">
-                      <span class="row-title">自动更新</span>
-                    </div>
-                    <label class="switch">
-                      <input type="checkbox" id="KaiGuan-ZiDong-GengXin">
-                      <span class="slider"></span>
-                    </label>
-                  </div>
-                  <div id="QingLiang-MoShi-LieBiao" class="setting-row YinCang">
-                    <div class="row-text">
-                      <span class="row-title">轻量模式</span>
-                    </div>
-                    <label class="switch">
-                      <input type="checkbox" id="KaiGuan-QingLiang-MoShi">
-                      <span class="slider"></span>
-                    </label>
-                  </div>
-                </div>
               </div>
 
             </div>
@@ -383,6 +353,36 @@
                       <span class="slider"></span>
                     </label>
                   </div>
+                  <div class="row">
+                    <div class="row-text">
+                      <span class="row-title" data-toggle="KaiGuan-ZuiXiaoHua-TuoPan">最小化到托盘</span>
+                      <span class="row-desc">关闭窗口时隐藏到系统托盘继续运行</span>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="KaiGuan-ZuiXiaoHua-TuoPan">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="row">
+                    <div class="row-text">
+                      <span class="row-title" data-toggle="KaiGuan-ZiDong-GengXin">自动更新</span>
+                      <span class="row-desc">启动时自动检查并安装 OOOInterface 更新</span>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="KaiGuan-ZiDong-GengXin">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div id="QingLiang-MoShi-LieBiao" class="row YinCang">
+                    <div class="row-text">
+                      <span class="row-title" data-toggle="KaiGuan-QingLiang-MoShi">轻量模式</span>
+                      <span class="row-desc">关闭窗口后后台常驻，托盘与快捷键保持可用</span>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="KaiGuan-QingLiang-MoShi">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
                 </div>
                 <div class="group-title group-gap">快捷键</div>
                 <div class="group-desc">使用全局快捷键在任意位置唤起 OUA 窗口</div>
@@ -527,6 +527,13 @@
                       <span class="row-desc">查看运行日志，便于排查问题</span>
                     </div>
                     <button id="SheZhi-DaKai-RiZhi" class="btn-sm" type="button">打开</button>
+                  </div>
+                  <div class="row">
+                    <div class="row-text">
+                      <span class="row-title">导出配置与主题</span>
+                      <span class="row-desc">将当前安装目录的 file/config.json 与 main/Themes 导出到下载目录</span>
+                    </div>
+                    <button id="SheZhi-DaoChu-PeiZhi" class="btn-sm" type="button">导出</button>
                   </div>
                   <div class="row">
                     <div class="row-text">

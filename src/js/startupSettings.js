@@ -8,6 +8,10 @@
   'use strict';
 
   const KaiGuanKaiJiQiDong = document.getElementById('KaiGuan-KaiJiQiDong');
+  const KaiGuanZuiXiaoHuaTuoPan = document.getElementById('KaiGuan-ZuiXiaoHua-TuoPan');
+  const KaiGuanZiDongGengXin = document.getElementById('KaiGuan-ZiDong-GengXin');
+  const KaiGuanQingLiangMoShi = document.getElementById('KaiGuan-QingLiang-MoShi');
+  const QingLiangMoShiLieBiao = document.getElementById('QingLiang-MoShi-LieBiao');
   const KaiGuanReJian = document.getElementById('KaiGuan-ReJian');
   const ReJianPeiZhiRongQi = document.getElementById('ReJian-PeiZhi-RongQi');
   const ReJianXianShi = document.getElementById('ReJian-XianShi');
@@ -81,6 +85,10 @@
       if (KaiGuanKaiJiQiDong && document.activeElement !== KaiGuanKaiJiQiDong) {
         KaiGuanKaiJiQiDong.checked = !!QiDongPeiZhi.launchOnBoot;
       }
+      if (KaiGuanZuiXiaoHuaTuoPan) KaiGuanZuiXiaoHuaTuoPan.checked = !!QiDongPeiZhi.minimizeToTray;
+      if (KaiGuanZiDongGengXin) KaiGuanZiDongGengXin.checked = !!QiDongPeiZhi.autoUpdate;
+      if (KaiGuanQingLiangMoShi) KaiGuanQingLiangMoShi.checked = !!QiDongPeiZhi.lightweightMode;
+      GengXinQingLiangMoShiKeJian();
 
       const hotkeyConfig = await window.electronAPI.settings.getHotkeyConfig();
       const jiuZhuangTai = ReJianZhuangTai;
@@ -99,6 +107,14 @@
     } catch (e) {
       console.error('加载启动与快捷键配置失败:', e);
     }
+  }
+
+  /** 轻量模式仅 Windows / Linux 支持，且需开启最小化到托盘后才显示 */
+  function GengXinQingLiangMoShiKeJian() {
+    if (!QingLiangMoShiLieBiao) return;
+    const zhiChiPingTai = !window.electronAPI || window.electronAPI.platform === 'win32' || window.electronAPI.platform === 'linux';
+    const tuoPanKaiQi = !!(KaiGuanZuiXiaoHuaTuoPan && KaiGuanZuiXiaoHuaTuoPan.checked);
+    QingLiangMoShiLieBiao.classList.toggle('YinCang', !zhiChiPingTai || !tuoPanKaiQi);
   }
 
   // ---------------- 热键录入 ----------------
@@ -160,6 +176,34 @@
     if (KaiGuanKaiJiQiDong) {
       KaiGuanKaiJiQiDong.addEventListener('change', async () => {
         await BaoCunQiDongPeiZhi({ launchOnBoot: KaiGuanKaiJiQiDong.checked });
+      });
+    }
+
+    if (KaiGuanZuiXiaoHuaTuoPan) {
+      KaiGuanZuiXiaoHuaTuoPan.addEventListener('change', async () => {
+        await BaoCunQiDongPeiZhi({ minimizeToTray: KaiGuanZuiXiaoHuaTuoPan.checked });
+        GengXinQingLiangMoShiKeJian();
+      });
+    }
+
+    if (KaiGuanZiDongGengXin) {
+      KaiGuanZiDongGengXin.addEventListener('change', async () => {
+        await BaoCunQiDongPeiZhi({ autoUpdate: KaiGuanZiDongGengXin.checked });
+      });
+    }
+
+    if (KaiGuanQingLiangMoShi) {
+      KaiGuanQingLiangMoShi.addEventListener('change', async () => {
+        const isLightweight = KaiGuanQingLiangMoShi.checked;
+        // 开启轻量模式时，自动启用最小化到托盘
+        if (isLightweight && KaiGuanZuiXiaoHuaTuoPan) {
+          KaiGuanZuiXiaoHuaTuoPan.checked = true;
+        }
+        await BaoCunQiDongPeiZhi({
+          lightweightMode: isLightweight,
+          minimizeToTray: KaiGuanZuiXiaoHuaTuoPan ? KaiGuanZuiXiaoHuaTuoPan.checked : false
+        });
+        GengXinQingLiangMoShiKeJian();
       });
     }
 

@@ -420,7 +420,9 @@
       openInstallDir: function () { return invoke('open-install-dir', []); },
       openConfigDir: function () { return invoke('open-config-dir', []); },
       openLogDir: function () { return invoke('open-log-dir', []); },
-      clearTempCache: function () { return invoke('clear-temp-cache', []); }
+      clearTempCache: function () { return invoke('clear-temp-cache', []); },
+      exportConfigThemes: function () { return invoke('export-config-themes', []); },
+      openPath: function (p) { return invoke('open-path', [p]); }
     },
     settings: {
       getProxyConfig: function () { return invoke('get-proxy-config', []); },

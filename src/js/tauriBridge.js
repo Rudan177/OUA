@@ -132,7 +132,9 @@
       openInstallDir: function () { return api('open-install-dir'); },
       openConfigDir: function () { return api('open-config-dir'); },
       openLogDir: function () { return api('open-log-dir'); },
-      clearTempCache: function () { return api('clear-temp-cache'); }
+      clearTempCache: function () { return api('clear-temp-cache'); },
+      exportConfigThemes: function () { return api('export-config-themes'); },
+      openPath: function (p) { return api('open-path', p); }
     },
     settings: {
       getProxyConfig: function () { return api('get-proxy-config'); },

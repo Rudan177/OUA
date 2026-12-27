@@ -581,9 +581,71 @@ pub fn dispatch(
             Ok(Value::Bool(true))
         }
 
+        // ---- 导出配置与主题 ----
+        "export-config-themes" => {
+            let cfg = state::config_snapshot(state);
+            let dir = cfg
+                .install_dir
+                .clone()
+                .filter(|d| !d.is_empty())
+                .ok_or_else(|| "尚未设置安装目录".to_string())?;
+            let base = Path::new(&dir);
+            if !base.exists() {
+                return Err("安装目录不存在".to_string());
+            }
+            let downloads = paths::downloads_dir();
+            fs::create_dir_all(&downloads).map_err(|e| format!("创建下载目录失败: {e}"))?;
+            let stamp = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_millis())
+                .unwrap_or(0);
+            let dest = downloads.join(format!("OOOInterface-Config-{stamp}"));
+            fs::create_dir_all(&dest).map_err(|e| format!("创建导出目录失败: {e}"))?;
+
+            let mut exported: Vec<String> = Vec::new();
+            let mut skipped: Vec<String> = Vec::new();
+
+            // file/config.json（只导出配置文件，不触碰安装目录中的 file）
+            let cfg_src = base.join("file").join("config.json");
+            if cfg_src.is_file() {
+                let out_dir = dest.join("file");
+                fs::create_dir_all(&out_dir).map_err(|e| format!("创建导出目录失败: {e}"))?;
+                fs::copy(&cfg_src, out_dir.join("config.json")).map_err(|e| format!("导出 file/config.json 失败: {e}"))?;
+                exported.push("file/config.json".to_string());
+            } else {
+                skipped.push("file/config.json".to_string());
+            }
+
+            // main/Themes 整个目录
+            let themes_src = base.join("main").join("Themes");
+            if themes_src.is_dir() {
+                let themes_dest = dest.join("main").join("Themes");
+                zip::copy_directory(&themes_src, &themes_dest).map_err(|e| format!("导出 main/Themes 失败: {e}"))?;
+                exported.push("main/Themes/".to_string());
+            } else {
+                skipped.push("main/Themes/".to_string());
+            }
+
+            if exported.is_empty() {
+                let _ = fs::remove_dir_all(&dest);
+                return Err("未找到可导出的 file/config.json 或 main/Themes".to_string());
+            }
+            logger::info(&format!("已导出配置与主题: {} -> {}", dir, dest.display()));
+            Ok(json!({
+                "path": dest.to_string_lossy(),
+                "exported": exported,
+                "skipped": skipped
+            }))
+        }
+        "open-path" => {
+            let p = arg_path(args, 0);
+            app_service::open_path(&p)?;
+            Ok(Value::Bool(true))
+        }
+
         // ---- 应用信息 ----
         "get-app-config" => Ok(json!({
-            "fullVersion": "0.9.7-BS160",
+            "fullVersion": "0.9.7-BS161",
             "version": "0.9.7",
             "name": "OUA"
         })),

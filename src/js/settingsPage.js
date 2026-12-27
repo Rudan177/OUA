@@ -178,6 +178,15 @@ window.SettingsPage = {
     bindOpen('SheZhi-DaKai-PeiZhi', 'openConfigDir', '配置目录');
     bindOpen('SheZhi-DaKai-RiZhi', 'openLogDir', '日志目录');
 
+    const exportBtn = panel.querySelector('#SheZhi-DaoChu-PeiZhi');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        if (window.UpdatePage && window.UpdatePage.DaoChuPeiZhiZhuTi) {
+          window.UpdatePage.DaoChuPeiZhiZhuTi();
+        }
+      });
+    }
+
     const clearBtn = panel.querySelector('#SheZhi-QingLi-HuanCun');
     if (clearBtn) {
       clearBtn.addEventListener('click', async () => {
