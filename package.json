@@ -1,0 +1,18 @@
+{
+  "name": "ouax",
+  "version": "0.9.7",
+  "private": true,
+  "description": "OUA — OOOInterface 更新助手 — 以网页技术为基础的轻量更新助手（Tauri v2，Windows / Linux）",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "desktop:dev": "tauri dev",
+    "package:linux": "tauri build --bundles deb,appimage",
+    "package:windows": "tauri build --bundles nsis",
+    "test:rust": "cargo test --release --manifest-path src-tauri/Cargo.toml"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

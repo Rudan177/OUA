@@ -1,0 +1,207 @@
+/**
+ * 响应式与窄屏适配
+ */
+
+/* 桌面端隐藏移动端返回按钮 */
+@media screen and (min-width: 600px) {
+  .back-btn {
+    display: none !important;
+  }
+}
+
+@media screen and (max-width: 900px) {
+  html,
+  body {
+    overflow: auto;
+  }
+
+  .screen {
+    position: static;
+    min-height: 100%;
+  }
+
+  .app {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .workspace {
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .sidebar-left,
+  .sidebar-right {
+    flex: none;
+    width: auto;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    overflow: visible;
+  }
+
+  .sidebar.collapsed {
+    display: none;
+  }
+
+  .side-scroll {
+    overflow: visible;
+  }
+
+  .center {
+    overflow: visible;
+  }
+
+  .center-inner {
+    padding: 20px 16px 28px;
+  }
+
+  .sidebar-right {
+    padding-bottom: 6px;
+  }
+}
+
+@media screen and (max-width: 760px) {
+  .topbar-sub {
+    display: none;
+  }
+
+  .top-status {
+    max-width: 180px;
+  }
+
+  .settings-card {
+    width: 94vw;
+    height: min(88vh, 660px);
+  }
+
+  .settings-sidebar {
+    flex-basis: 200px;
+    width: 200px;
+  }
+
+  .settings-content {
+    padding: 18px 18px 24px;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .row,
+  .setting-row {
+    gap: 12px;
+  }
+
+  .seg-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
+
+@media screen and (max-width: 560px) {
+  .version-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .action-tools {
+    flex: 1 1 100%;
+  }
+
+  .action-tools .btn-ghost {
+    flex: 1;
+  }
+
+  .setting-row,
+  .hotkey-row {
+    flex-wrap: wrap;
+  }
+
+  .status-section .row-text,
+  .row-text {
+    flex: 1 1 100%;
+  }
+}
+
+/* 移动端设置弹窗：左右面板滑动切换 */
+@media screen and (max-width: 599px) {
+  .settings-card {
+    width: 94vw;
+    height: calc(100vh - 80px);
+    max-height: 640px;
+  }
+
+  .settings-layout {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .settings-content-area {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .settings-sidebar {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    flex-basis: auto;
+    z-index: 2;
+    border-right: none;
+    transform: translateX(0);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .settings-main {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    z-index: 3;
+    background: var(--surface);
+    transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .right-panel-open .settings-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .right-panel-open .settings-main {
+    transform: translateX(0);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-8px);
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+
+  .right-panel-open .back-btn {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  #mobile-buttons-container {
+    flex-shrink: 0;
+    display: flex;
+    padding: 12px 20px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mobile-apply {
+    flex: 1;
+    height: 42px;
+  }
+
+  .settings-head .settings-head-right .icon-btn:first-child {
+    display: none;
+  }
+}
